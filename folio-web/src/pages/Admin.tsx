@@ -31,7 +31,7 @@ export default function Admin() {
     api.get<U[]>("/admin/users").then(setUsers);
   }, []);
   useEffect(() => {
-    if (ready && user?.role !== "admin") return navigate("/");
+    if (ready && user?.role !== "admin") { navigate("/"); return; }
     if (user?.role === "admin") load();
   }, [ready, user, navigate, load]);
   if (user?.role !== "admin") return <div className="pg"><SiteHeader /></div>;

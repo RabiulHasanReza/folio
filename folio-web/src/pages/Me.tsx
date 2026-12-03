@@ -11,7 +11,7 @@ export default function Me() {
   const [works, setWorks] = useState<Work[]>([]);
   const [reviews, setReviews] = useState<ReviewT[]>([]);
   useEffect(() => {
-    if (ready && !user) return navigate("/login");
+    if (ready && !user) { navigate("/login"); return; }
     if (!user) return;
     api.get<Work[]>("/me/submissions").then(setWorks).catch(() => {});
     api.get<ReviewT[]>("/me/reviews").then(setReviews).catch(() => {});

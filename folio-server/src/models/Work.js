@@ -16,7 +16,7 @@ const workSchema = new mongoose.Schema({
   fileUrl: String,                                    // books: uploaded PDF/EPUB
   filePublicId: String,
   rightsConfirmed: { type: Boolean, default: false }, // uploader confirms they may share this
-  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
+  status: { type: String, enum: ["pending", "approved", "rejected", "hidden"], default: "pending", index: true },
   rejectionNote: String,
   submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   ratingAvg: { type: Number, default: 0 },

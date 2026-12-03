@@ -5,6 +5,11 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String },            // absent for Google-only accounts
   googleId: { type: String, index: true, sparse: true },
   avatar: String,
+  emailVerified: { type: Boolean, default: false },
+  otpHash: String,
+  otpExpires: Date,
+  otpAttempts: { type: Number, default: 0 },
+  otpSentAt: Date,
   role: { type: String, enum: ["user", "admin"], default: "user" },
   saved: [{ type: mongoose.Schema.Types.ObjectId, ref: "Work" }],
 }, { timestamps: true });

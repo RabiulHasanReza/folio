@@ -41,6 +41,21 @@ r.patch("/reviews/:id/status", async (req, res) => {
   res.json(rev);
 });
 
+// Library management: approved (live) and hidden works
+r.get("/works", async (req, res) => {
+  const status = req.query.status === "hidden" ? "hidden" : "approved";
+  res.json(await Work.find({ status }).select("-body").sort({ updatedAt: -1 }).limit(200));
+});
+// Hide removes a work from Discover without deleting anything; restore brings it back.
+r.patch("/works/:id/hide", async (req, res) => {
+  const w = await Work.findOneAndUpdate({ _id: req.params.id, status: "approved" }, { status: "hidden" }, { new: true });
+  w ? res.json(w) : res.status(404).json({ error: "Not found or not live." });
+});
+r.patch("/works/:id/restore", async (req, res) => {
+  const w = await Work.findOneAndUpdate({ _id: req.params.id, status: "hidden" }, { status: "approved" }, { new: true });
+  w ? res.json(w) : res.status(404).json({ error: "Not found or not hidden." });
+});
+
 // Edit any work (text fields, and optionally replace the cover)
 r.put("/works/:id", upload, async (req, res) => {
   const w = await Work.findById(req.params.id);

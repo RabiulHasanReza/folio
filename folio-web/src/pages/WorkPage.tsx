@@ -31,6 +31,10 @@ export default function WorkPage() {
     try { setNote((await api.post<{ message: string }>(`/works/${id}/reviews`, { rating, text })).message); setText(""); }
     catch (err) { setNote((err as Error).message); }
   }
+  async function setVisibility(action: "hide" | "restore") {
+    try { const w = await api.patch<Work>(`/admin/works/${id}/${action}`); setWork((cur) => (cur ? { ...cur, status: w.status } : cur)); }
+    catch (err) { setNote((err as Error).message); }
+  }
   if (missing) return <div className="pg"><SiteHeader /><main className="pg-main"><h1 className="pg-title">We couldn’t find that story.</h1><Link to="/" className="text-link">Back home</Link></main></div>;
   if (!work) return <div className="pg"><SiteHeader /></div>;
   const book = toBook(work);
@@ -47,6 +51,8 @@ export default function WorkPage() {
           <button className={`save-button ${isSaved ? "is-saved" : ""}`} onClick={() => (user ? toggleSaved(work._id) : navigate("/login"))}>
             <Icon name="bookmark" size={16} />{isSaved ? "On your reading list" : "Save for a slower day"}
           </button>
+          {user?.role === "admin" && work.status === "approved" && <button className="pg-ghost" onClick={() => setVisibility("hide")}>Hide from Discover</button>}
+          {user?.role === "admin" && work.status === "hidden" && <button className="pg-ghost" onClick={() => setVisibility("restore")}>Restore to Discover</button>}
           {work.fileUrl && <a className="primary-button pg-download" href={work.fileUrl} target="_blank" rel="noreferrer">Read the full book <Icon name="arrow" size={16} /></a>}
         </aside>
         <article>
@@ -54,7 +60,7 @@ export default function WorkPage() {
           <h1 className="pg-title">{work.title}</h1>
           <p className="detail-author">by {work.author}{work.year ? ` · ${work.year}` : ""}</p>
           {work.status !== "approved" && <p className="pg-status pending">This is {work.status}. Only you and the admin can see it.</p>}
-          {work.body ? <div className="pg-body">{work.body}</div> : work.excerpt && <div className="excerpt"><span className="excerpt-label">A passage to get lost in</span><p>{work.excerpt}</p></div>}
+          {work.body ? <div className={`pg-body ${work.type === "poem" ? "poem" : ""}`}>{work.body}</div> : work.excerpt && <div className="excerpt"><span className="excerpt-label">A passage to get lost in</span><p>{work.excerpt}</p></div>}
           {submitter && <p className="pg-muted">Shared by {submitter}</p>}
 
           <section className="pg-reviews">

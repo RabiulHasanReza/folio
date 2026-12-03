@@ -1,7 +1,7 @@
 export type Work = {
   _id: string; type: "book" | "story" | "poem"; title: string; author: string; year?: string; genre?: string;
   quote?: string; excerpt?: string; body?: string; coverUrl?: string; fileUrl?: string; color?: string; ink?: string;
-  status: "pending" | "approved" | "rejected"; rejectionNote?: string; ratingAvg: number; ratingCount: number;
+  status: "pending" | "approved" | "rejected" | "hidden"; rejectionNote?: string; ratingAvg: number; ratingCount: number;
   submittedBy?: { _id?: string; name: string; email?: string } | string; createdAt?: string;
 };
 export type ReviewT = {

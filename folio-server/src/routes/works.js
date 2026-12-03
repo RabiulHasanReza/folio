@@ -71,7 +71,7 @@ r.post("/", requireAuth, upload, async (req, res) => {
     }
     await w.save();
     res.status(201).json(w);
-  } catch (e) { console.error("UPLOAD ERROR:", e); res.status(500).json({ error: "Upload failed. Please try again." }); }
+  } catch (e) { res.status(500).json({ error: "Upload failed. Please try again." }); }
 });
 
 // Reviews --------------------------------------------------------------

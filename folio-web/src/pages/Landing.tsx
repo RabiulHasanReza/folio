@@ -6,6 +6,7 @@ import { BookCover, Stars } from "../components/BookCover";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { toBook } from "../lib/types";
+import { WorkSections } from "../components/WorkCards";
 import type { Book, ReviewT, Work } from "../lib/types";
 
 export default function Landing() {
@@ -116,6 +117,15 @@ export default function Landing() {
     const nowSaved = await toggleSaved(book.id);
     setToast(nowSaved ? "A good story, saved for later" : "Book removed from your reading list");
   }
+  async function hideFromDiscover(book: Book) {
+    if (!confirm(`Hide “${book.title}” from Discover? You can restore it from the admin dashboard.`)) return;
+    try {
+      await api.patch(`/admin/works/${book.id}/hide`);
+      setWorks((v) => v.filter((w) => w.id !== book.id));
+      setSelected(null);
+      setToast("Hidden from Discover");
+    } catch (e) { setToast((e as Error).message); }
+  }
   async function rate(book: Book, n: number) {
     if (!user) return navigate("/login");
     try {
@@ -176,7 +186,8 @@ export default function Landing() {
           </a>
           <button onClick={() => openLibrary()}>The collection</button>
           <button onClick={() => setPanel("about")}>Our story</button>
-          <button onClick={() => navigate("/submit")}>Share a story</button>
+          <button onClick={() => navigate("/stories")}>Stories</button>
+          <button onClick={() => navigate("/poems")}>Poems</button>
         </nav>
         <div className="header-actions">
           <button
@@ -497,6 +508,7 @@ export default function Landing() {
             </button>
           </div>
         </section>
+        <WorkSections works={works} />
         <section className="quote-section">
           <Icon name="spark" size={24} />
           <blockquote>“A reader lives a thousand lives before he dies.”</blockquote>
@@ -596,10 +608,18 @@ export default function Landing() {
                       ))}
                     </div>
                   </div>
-                  <p className="sample-note" style={{ fontSize: "1.1rem", fontWeight: 900 }}>
+                  <p className="sample-note">
                     <Link to={`/works/${selected.id}`} onClick={close}>
                       {selected.type === "book" ? "Open the full page" : "Read it in full"} →
                     </Link>
+                    {user?.role === "admin" && (
+                      <>
+                        {" · "}
+                        <button className="text-link" onClick={() => hideFromDiscover(selected)}>
+                          Hide from Discover
+                        </button>
+                      </>
+                    )}
                   </p>
                 </div>
               </>

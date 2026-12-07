@@ -39,6 +39,15 @@ Keep a strong database password.
 web services. Options: (a) upgrade the Render service to a paid instance, (b) host the API somewhere that allows SMTP, or
 (c) send through an HTTPS email API (Resend with a verified domain, or Brevo, which only needs a verified sender address).
 
+### Gmail API (best option: your own Gmail, works on Render free)
+Set `GMAIL_USER`, `GOOGLE_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` in Render (`GOOGLE_CLIENT_ID` is already there).
+Get the refresh token from the Google OAuth Playground using scope `https://www.googleapis.com/auth/gmail.send`,
+with the Gmail API enabled and the OAuth consent screen published "In production" (otherwise the token expires in 7 days).
+
+### Brevo (alternative for the free Render plan)
+Sign up at brevo.com, add and verify your sender address (Senders & IP), create an API key (SMTP & API → API Keys), then set
+`BREVO_API_KEY` and `BREVO_SENDER_EMAIL` in Render. A Gmail sender may land in spam; a domain you own fixes that.
+
 ### Resend
 Resend's free plan only delivers to your own account email until you verify a domain you own
 (Resend → Domains). After that set `MAIL_FROM=Folio <hello@yourdomain.com>`. Without a verified domain, other readers won't receive their codes.
